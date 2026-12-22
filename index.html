@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مفتش – إدارة فحص المباني</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3864">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+:root{--bg:#f2f2f2;--card:#ffffff;--ink:#000000;--mute:#7f7f7f;--line:#bfbfbf;--acc:#1f3864;--accf:#ffffff;--tint:#d9e2f3;--lbl:#e9edf5;--ok:#2f7d4f;--warn:#b7791f;--bad:#b3392f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#f2f2f2;--card:#ffffff;--ink:#000000;--mute:#7f7f7f;--line:#bfbfbf;--acc:#1f3864;--accf:#ffffff;--tint:#d9e2f3;--lbl:#e9edf5;--ok:#5cc08a;--warn:#e0a84a;--bad:#ee7a6f}}
+:root[data-theme="dark"]{--bg:#f2f2f2;--card:#ffffff;--ink:#000000;--mute:#7f7f7f;--line:#bfbfbf;--acc:#1f3864;--accf:#ffffff;--tint:#d9e2f3;--lbl:#e9edf5;--ok:#5cc08a;--warn:#e0a84a;--bad:#ee7a6f}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 100px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,Helvetica,"Noto Sans Arabic",Tahoma,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:2px solid var(--acc);z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;max-width:820px;margin:auto}
+h1{font-size:20px;margin:0;color:var(--acc)}
+nav{display:flex;max-width:820px;margin:auto}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px 4px;font:inherit;font-weight:500;color:var(--mute);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+main{max-width:820px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px;color:var(--acc)}.card>h2{background:var(--acc);color:var(--accf);margin:-14px -14px 10px;padding:6px 14px;font-size:14px;border-radius:5px 5px 0 0}#out>h2{background:none;color:var(--acc);margin:0 0 8px;padding:0 0 6px;font-size:22px;border-radius:0;border-bottom:2px solid var(--acc)}h3{font-size:16px;margin:16px 0 4px;color:var(--acc)}h4{margin:8px 0 0;background:var(--lbl);border:1px solid var(--line);color:var(--acc);font-size:14px;padding:3px 8px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:auto}
+textarea{min-height:48px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.b{display:inline-block;font:inherit;font-weight:500;background:var(--acc);color:var(--accf);border:1px solid var(--acc);border-radius:4px;padding:8px 14px;cursor:pointer;margin:10px 0 0 6px;text-decoration:none}
+.b.s{background:none;color:var(--acc)}
+.x{background:none;border:0;color:var(--bad);cursor:pointer;font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:13px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}
+.empty,.hint{color:var(--mute)}.empty{text-align:center;padding:16px}.hint{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accf);border-color:var(--acc)}.chip i{font-style:normal;opacity:.7;margin-inline-start:6px}
+.df{border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--bg)}.dfh{cursor:pointer;gap:6px;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:none;font:inherit;font-size:14px;padding:5px 12px;cursor:pointer;color:var(--mute);border-inline-start:1px solid var(--line)}
+.seg button:first-child{border-inline-start:0}
+.seg .s0.on{background:var(--mute);color:#fff}.seg .s1.on{background:var(--warn);color:#fff}.seg .s2.on{background:#c2571a;color:#fff}.seg .s3.on{background:var(--bad);color:#fff}
+.th{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.th div{position:relative}.th img{width:84px;height:84px;object-fit:cover;border-radius:4px;display:block}
+.th button{position:absolute;top:2px;inset-inline-end:2px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+summary{cursor:pointer}.ckl{margin:4px 0 8px;padding-inline-start:20px;font-size:14px;color:var(--mute)}.ckl li{margin:3px 0}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;margin:10px 0}
+.sum div{border:1px solid var(--line);border-radius:0;padding:6px;font-size:14px;background:var(--lbl);font-weight:700;color:var(--acc)}.sum b{display:block;font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid var(--line);padding:4px 8px;text-align:start}th{background:var(--tint);color:var(--acc);text-align:center;font-weight:700}
+.rd{display:grid;grid-template-columns:34px 1fr 78px 232px;align-items:center;border:1px solid var(--line);border-radius:4px;margin:4px 0;break-inside:avoid;font-size:14px;line-height:1.5}.rd>div{padding:5px 8px;align-self:stretch;border-inline-start:1px solid var(--line)}.rd>.c1{border-inline-start:0;padding:5px 2px;display:flex;align-items:center;justify-content:center;font-weight:700}.rd>.c3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}.rd>.c4{width:auto!important}.rdt{min-width:0}
+.rd.r3{border-inline-start:5px solid var(--bad)}.rd.r0{border-inline-start:5px solid var(--mute)}.rd>.c3{color:#000;font-weight:700}.rd>.c3 .tag{border:0;color:#000;background:none;padding:0;font-size:13px}.rd.r1>.c3{background:#fff0b3}.rd.r2>.c3{background:#ffd5a8}.rd.r3>.c3{background:#ffb9b0}.rd.r0>.c3{background:#e4e4e4}.rd.r2{border-inline-start:5px solid #c2571a}.rd.r1{border-inline-start:5px solid var(--warn)}
+.phr{display:flex;flex-wrap:wrap;gap:4px;width:232px;flex-shrink:0;align-content:flex-start}.phr img{width:72px;height:72px;object-fit:cover;border-radius:3px}@media(max-width:520px){.rd{grid-template-columns:30px 1fr 64px 150px}}
+.sph{text-align:center;background:var(--acc);color:var(--accf);border:0;padding:7px 10px;border-radius:4px;margin:14px 0 8px;font-size:18px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#out>div:not(.cc):not(.rd):not(.sum):has(>b:first-child){display:grid;grid-template-columns:140px 1fr;align-items:center;border:1px solid var(--line);margin-top:-1px;background:var(--bg)}#out>div:not(.cc):not(.rd):not(.sum)>b:first-child{background:var(--lbl);color:var(--acc);padding:4px 8px;margin-inline-end:8px;border-inline-end:1px solid var(--line);align-self:stretch}.rd.rdh{background:var(--tint);color:var(--acc);font-weight:700;text-align:center;border-radius:0;margin:-1px 0 0}.rd.rdh>div{justify-content:center;color:var(--acc)}
+.mode-c .oo,.mode-o .cc{display:none!important}.mode-c .sum{grid-template-columns:repeat(4,1fr)}
+@media print{:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--acc:#1f3864;--accf:#fff;--tint:#d9e2f3;--lbl:#e9edf5;-webkit-print-color-adjust:exact;print-color-adjust:exact}body::before,header,.noprint{display:none!important}section{display:none!important}#rep{display:block!important}.card{border:0;padding:0}body{background:#fff}main{padding:0}.rd{font-size:12px;grid-template-columns:28px 1fr 70px 204px}.rd>div{padding:3px 6px}.phr img{width:64px;height:64px}h3{margin:10px 0 2px}h4{margin:6px 0 2px}.pb{break-before:page;page-break-before:always;margin-top:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>مفتش</h1><span class="hint" id="who"></span></div>
+<nav>
+<button data-t="appt" aria-selected="true">المواعيد</button>
+<button data-t="insp" aria-selected="false">الفحص</button>
+<button data-t="rep" aria-selected="false">التقرير</button>
+</nav>
+</header>
+<datalist id="cats"></datalist>
+<main>
+<section id="appt" class="on">
+<div class="card">
+<h2>موعد جديد</h2>
+<div class="two"><div><label for="cn">اسم العميل</label><input id="cn"></div><div><label for="cp">الجوال</label><input id="cp" type="tel" inputmode="tel" placeholder="05xxxxxxxx"></div></div>
+<label for="ce">البريد الإلكتروني</label><input id="ce" type="email">
+<label for="ca">عنوان العقار</label><input id="ca">
+<div class="two"><div><label for="cd">التاريخ</label><input id="cd" type="date"></div><div><label for="ct">الوقت</label><input id="ct" type="time"></div></div>
+<label for="ck">نوع العقار</label>
+<select id="ck"><option>فيلا</option><option>شقة</option><option>عمارة</option><option>مبنى تجاري</option></select>
+<button class="b" data-a="addappt" id="add">حفظ الموعد</button>
+</div>
+<div id="alist"></div>
+<div class="card"><h2>النسخة الاحتياطية</h2><p class="hint">احتفظ بنسخة قبل مسح بيانات المتصفح أو تغيير الجوال. تشمل المواعيد والفحوصات والصور.</p><button class="b" data-a="bkx">تصدير نسخة احتياطية</button><label class="b s" style="cursor:pointer">استعادة من ملف<input type="file" id="bkf" accept=".json,application/json" hidden></label></div>
+</section>
+
+<section id="insp">
+<div class="card"><label for="cur">العقار قيد الفحص</label><select id="cur"></select></div>
+<div id="ibody"></div>
+</section>
+
+<section id="rep">
+<div class="card noprint"><div class="seg" id="modeseg"><button class="s0" data-a="mode" data-v="o">تقرير المالك</button><button class="s0" data-a="mode" data-v="c">تقرير المقاول</button></div><p class="hint">نفس بيانات الفحص بصياغتين: للمالك للقرار، وللمقاول للتنفيذ.</p></div>
+<div class="card noprint">
+<h2>بيانات الفاحص</h2>
+<div class="two"><div><label for="in">الاسم</label><input id="in"></div><div><label for="il">رقم الترخيص</label><input id="il"></div></div><label for="idv">الأجهزة المستخدمة في الفحص</label><input id="idv" placeholder="مثال: كاميرا حرارية، جهاز رطوبة، ميزان ليزر، جهاز فحص المقابس"><label for="ilogo">شعارك (يظهر أعلى التقرير)</label><input type="file" id="ilogo" accept="image/*"><label class="ck" style="margin-top:10px"><input type="checkbox" id="ipb" checked> كل فراغ في صفحة مستقلة عند الطباعة</label>
+</div>
+<div class="card" id="out"></div>
+<div class="card noprint">
+<div class="row"><div>
+<button class="b" data-a="wa">إرسال عبر واتساب</button>
+<button class="b s" data-a="em">إرسال بالبريد</button>
+<button class="b s" data-a="cp2" id="cp2">نسخ الملخص</button>
+</div></div>
+<p class="hint">لحفظ التقرير بصوره كملف PDF يُرسل للمقاول: من أعلى الصفحة اختر Export ثم PDF. الأزرار أعلاه ترسل ملخصاً نصياً فقط.</p>
+</div>
+</section>
+</main>
+
+<script>
+var CATS=[
+["الجدران","شروخ (قياس العرض)، استواء، بقع وتلفيات، دهان، رطوبة"],
+["البلاط والأرضيات","شروخ، استواء، فواصل ومنسوب، بلاط أجوف، الانتقال بين المواد عند الأبواب"],
+["الأسقف","شروخ، رطوبة وبقع، فتحات الصيانة"],
+["الأبواب","فتح وإغلاق بلا احتكاك، أقفال ومفاتيح، الفراغ تحت الباب، العتبات"],
+["النوافذ","زجاج، مقابض وأقفال، حشيات وإحكام، شبك وستائر، الحماية من السقوط"],
+["الكهرباء","مقابس (جهاز اختبار)، مفاتيح، إنارة، لوحة التوزيع وجدول الأحمال، التأريض"],
+["السباكة والتصريف","خلاطات ماء ساخن وبارد، تسريب، تصريف الأحواض والبانيو، السيفون، ضغط المياه"],
+["التكييف والتهوية","التبريد والتشغيل، ثرموستات، تصريف التكثيف، مراوح الشفط"],
+["الدهان","تجاعيد وشروخ، التصاق، لون موحد"],
+["العزل والرطوبة","عزل الأسطح والحمامات، ميول التصريف، تسريبات"],
+["الخزائن والأجهزة","فتح وإغلاق، تثبيت، تلفيات، الأجهزة المركبة تعمل"],
+["السلامة والحريق","كواشف الدخان، طفايات، مخرج هروب (600×500 مم و0.53 م²)، درابزين وحواجز"],
+["الإنشائي","شروخ إنشائية، عتبات فوق الفتحات، تعشيش الخرسانة، حديد ظاهر"],
+["الغاز","اختبار الضغط وسجلاته، كاشف الغاز على ارتفاع 45 سم كحد أقصى"],
+['التجهيزات الإضافية','حديقة وري، مسبح وجاكوزي، إنذار، منزل ذكي، مكافحة حشرات، مقبس بيانات'],
+["أخرى",""]];
+var CK={
+'الجدران':['شروخ (قِس عرض الشرخ بأداة القياس)','المادة المنفذة (ورق جدران، دهان، بلاط) مطابقة للعقد','تلفيات وبقع','استواء الجدار (بالميزان)','ورق الجدران: النقش، الفراغات، الفقاعات','بلاط الجدران: مساحة التبليط ومطابقتها للعقد (بالمتر)','بلاط الجدران: التصميم والمقاس، والتلفيات (كسر، خدش، تشطيب)','بلاط الجدران: الفواصل وعرضها، ومنسوب البلاط بين القطع','الانتقال من البلاط إلى الجدار (المادة والنعومة)','المرايا: المساحة، والتلفيات (كسر، خدش، تعكّر، حواف حادة)','المرايا: ترك فتحة تهوية أسفلها وأعلاها'],
+'البلاط والأرضيات':['شروخ (قِس عرض الشرخ بأداة القياس)','المادة (بلاط، خشب، سجاد) مطابقة للعقد','استواء الأرضية (بالميزان)','بلاط الأرضيات: مساحة التبليط ومطابقتها للعقد','بلاط الأرضيات: التصميم والمقاس، التلفيات (كسر، خدش، تشطيب)، مقاومة الانزلاق','الفواصل وعرضها، ومنسوب البلاط بين القطع','الانتقال من البلاط إلى الأرضية المجاورة والوزرة (المادة والنعومة)','دهان الأرضية: اللون، التغطية الكاملة، البقع','الخرسانة المكشوفة: هل هي مغلقة ومعالجة؟','الباركيه: المساحة، نوع الخشب ومقاس القطع والتشطيب (زيت أو شمع)، الفواصل بين القطع، التلفيات، الانتقال لما يجاوره','الوزرة: تلفيات، بقع، فواصل، الفراغ بينها وبين الأرضية','الدرج: الدرابزين ممتد بكامل الطول من أعلاه إلى أسفله ومثبت بالجدار','الدرج: لا توجد درجات أو حواف مرتخية'],
+'الأسقف':['شروخ (قِس عرض الشرخ بأداة القياس)','المادة (ورق جدران، دهان) مطابقة للعقد','تلفيات وبقع','استواء السقف (بالميزان)','ورق السقف: الفراغات والفقاعات','الدهان: اللون، التغطية الكاملة، البقع','الكورنيش: تلفيات وبقع، وسلامة الوصلات','الأسقف المستعارة: المساحة، البلاطات (تصميم، مقاس، تلفيات)، الهيكل الحامل، ملاءمة البلاطات للهيكل','كواشف (دخان، حرارة، حركة): موجودة وتعمل','كابل الإنارة: طوله يكفي لتركيب الإضاءة','وحدات الإنارة سليمة','فتحات الصيانة: تفتح وتغلق دون خدش أو ارتخاء، وحوافها مدهونة جيداً','فتحات الصيانة: الحجرة خلفها نظيفة والمكونات يمكن الوصول إليها'],
+'الأبواب':['الفتح والإغلاق دون خدش أو احتكاك','ضابط إغلاق الباب مضبوط؟ وإن كان كهربائياً: هل يفتح يدوياً عند العطل؟','سهولة القفل، عدد الأقفال، عدد المفصلات، عدد المفاتيح','العين السحرية: موجودة وغير مخدوشة','الفراغ تحت الباب: مطلوب للتهوية؟ ممنوع لمقاومة الحريق؟','الجلدة السفلية المنزلقة تعمل (تثبيت ورقة تحت الضلفة والباب مغلق)','الضلفة والحلق: المادة واللون والتلفيات والبقع','فجوات في زوايا الحلق، وتساوي الخلوص بين الحلق والضلفة','الجلد موجود والفواصل سليمة','الفراغات بين الجدار والحلق','المقبض لا يصطدم بالجدار أو التجهيزات الداخلية'],
+'النوافذ':['الفتح والإغلاق دون خدش','الأقفال موجودة؟ عدد المفاتيح؟ سهولة القفل','المفصلات ظاهرة؟ المقابض سليمة؟','الأمان ضد الاقتحام (حسب العقد وشهادة المنتج)','هل تحتاج حاجز حماية (دربزين)؟','هل النافذة مخرج هروب؟','الستائر أو الشتر موجودة وتعمل؟','شبك الحشرات موجود ويعمل؟','الإطارات: المادة واللون والتلفيات والبقع','الجلد والفواصل سليمة، والتثبيت صحيح','الزجاج: خدوش، تلفيات، تشققات','نوع الزجاج (حماية من الشمس، أمان، عازل للصوت) وعدد الطبقات','فتحات الصيانة: تفتح وتغلق دون ارتخاء، وحوافها مدهونة'],
+'الكهرباء':['لوحة التوزيع: أغطية للقواطع الاحتياطية','لوحة التوزيع: ملصق تعريف القواطع موجود','لوحة التوزيع: جدول الأحمال موجود','المقابس تعمل (جهاز فحص المقابس ومؤشره الضوئي)','المفاتيح تعمل','الإنارة تعمل (يلزم تركيب اللمبات)','المقابس والمفاتيح مثبتة جيداً','المقابس والمفاتيح مركّبة باستواء','مفتاح تحكم المروحة: يعمل، والسرعة تتغير','مقبس الحلاقة يعمل ومثبت في الجدار','مقبس البيانات يعمل'],
+'السباكة والتصريف':['كابينة الدش: المادة، التلفيات، الفتح والإغلاق دون خدش، إحكام الباب','حوض الدش: المادة والتلفيات (خدش، تشطيب، تشقق)','حوض الدش: غطاء المصرف وشبك الصفاية موجودان','الدش: رأس الدش موجود وقابل للضبط، والتوصيلات بلا تسريب','الدش: الماء الساخن والبارد يعملان، ومفتاح التحكم ثابت ويعمل','البانيو: المادة والتلفيات، الصنبور والخلاطات تعمل ومركّبة جيداً','البانيو: السدادة موجودة وتحجز الماء، وفتحة الفائض موجودة وتعمل','البانيو: الماء المحجوز يصرّف بسهولة','المغسلة: التلفيات، الخلاطات تعمل ومركّبة جيداً','المغسلة: الماء الساخن والبارد، السدادة، فتحة الفائض','المغسلة: الماء المحجوز يصرّف بسهولة، ولا تسريب من المغسلة أو الفائض','المرحاض: الخزان يغلق بإحكام، والشطف يعمل ويغسل الحوض كاملاً','المرحاض: التلفيات (خدش، تشقق، اتساخ)، والحوض والمقعد مثبتان','الإكسسوارات (حامل الصابون والورق والمناشف): موجودة ومثبتة','سخان المياه: مفتاح الفصل له مؤشر ضوئي، وهو خارج الحمام أو على بعد أكثر من 2 م من الحوض ومصدر الماء','ضغط المياه وتصريف الصفايات والسيفون'],
+'التكييف والتهوية':['مروحة الشفط: الفلتر موجود ونظيف','المراوح وشبكات التهوية مركّبة باستواء','المراوح والشبكات: المادة والدهان غير تالفين','مفتاح تحكم المروحة: يعمل، والسرعة والحرارة تتغيران','التبريد والتشغيل (من أعمال الكتاب الفنية)','ثرموستات لكل منطقة، وتصريف مياه التكثيف'],
+'الدهان':['اللون موحد','التغطية كاملة بلا مناطق غير مدهونة','بقع وآثار','ورق الجدران: النقش، الفراغات، الفقاعات','تجاعيد وشروخ، والتصاق الدهان'],
+'العزل والرطوبة':['عزل الأسطح والحمامات (من أعمال الكتاب الفنية)','ارتفاع العزل عند الجدران','ميول التصريف باتجاه الصفايات','تسريبات وآثار رطوبة (جهاز قياس الرطوبة)'],
+'الخزائن والأجهزة':['الخزائن: الفتح والإغلاق دون خدش','الخزائن: ضابط الإغلاق أو المخمد أو المنزلق مضبوط','الخزائن: المادة واللون والتلفيات والبقع','الخزائن: الداخل نظيف، والخلوص بين الأبواب والهيكل متساوٍ','الأسطح (الكاونتر): المادة واللون والتلفيات والبقع والفواصل','الأجهزة المركّبة تعمل: موقد، فرن، شفاط المطبخ، ثلاجة، مجمد، غسالة صحون، غسالة ملابس، مجفف، مايكرويف','طفاية حريق أو بطانية حريق موجودة'],
+'السلامة والحريق':['كواشف الدخان والحرارة والحركة: موجودة وتعمل','طفاية الحريق أو بطانية الحريق موجودة','جهاز إنذار الاقتحام يعمل، وصندوق الإنذار وزر الطوارئ موجودان','الدرابزين ممتد بكامل الدرج ومثبت بالجدار','النوافذ: هل تحتاج حاجز حماية؟ وهل هي مخرج هروب؟','مخرج الهروب (600×500 مم و0.53 م²) (من أعمال الكتاب الفنية)','الفراغ تحت الأبواب ممنوع حيث يلزم مقاومة الحريق'],
+'الإنشائي':['شروخ إنشائية (قِس عرضها وامتدادها)','عتبات فوق الفتحات','تعشيش الخرسانة وحديد ظاهر'],
+'الغاز':['كاشف الغاز موجود إن كان الغاز متوفراً','كاشف الغاز مركّب على ارتفاع 45 سم كحد أقصى من الأرضية','اختبار الضغط وسجلاته'],
+'التجهيزات الإضافية':['العشب والنباتات: سليمة أم ميتة','نظام الري: يعمل، ولا تسريب','مضخة النفاثات في الجاكوزي تعمل','مفاتيح الإنارة والتحكم تعمل','حرارة الماء في الجاكوزي تصل للدرجة المضبوطة','جودة المياه: تحليل من مختبر مستقل لا يزيد عمره عن شهر','جهاز إنذار الاقتحام وزر الطوارئ','نظام التحكم المنزلي الذكي يعمل','مكافحة الحشرات','مقبس البيانات يعمل']
+};
+function ckList(c){return CK[c]?'<ul class="ckl">'+CK[c].map(function(i){return '<li>'+i+'</li>'}).join("")+'</ul>':""}
+function ckHtml(c){return CK[c]?'<details><summary class="hint">📋 تذكير: ما يُفحص في «'+esc(c)+'» (من كتاب الفحص)</summary>'+ckList(c)+'</details>':""}
+var TYPES=["المدخل","مجلس","صالة","مطبخ","غرفة نوم","غرفة الملابس","حمام","غرفة غسيل","درج","غرفة خادمة","سطح","حوش","المبنى بشكل عام"];
+var DOCS=[["ct","عقد البيع أو المقاولة"],["pm","رخصة البناء والمخططات المعتمدة"],["dw","مخططات الأنظمة (كهرباء وميكانيكا)"],["mn","كتيبات التشغيل والصيانة"],["mc","اتفاقية الصيانة وضمان العيوب"],["mt","قراءات العدادات"]];
+var GL=["غير جاهز للفحص","بسيط","عيب","جسيم"];
+var S={appts:[],insp:{},cur:"",me:{n:"",l:""}},IMG={},DB=null;
+var $=function(i){return document.getElementById(i)};
+function load(){try{var r=localStorage.getItem("insp-v1");if(r){var o=JSON.parse(r);if(o&&o.appts){S=o;Object.keys(S.insp).forEach(function(k){if(!S.insp[k]||!S.insp[k].df)delete S.insp[k]})}}}catch(e){}}
+function save(){try{localStorage.setItem("insp-v1",JSON.stringify(S))}catch(e){toast("تعذر الحفظ: المساحة ممتلئة. أنهِ هذا الفحص أو احذف بعض البيانات.")}}
+function toast(m,ok){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;background:"+(ok?"var(--acc)":"var(--bad)")+";color:#fff;padding:10px;border-radius:6px;z-index:20";document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cur(){return S.appts.filter(function(a){return a.id===S.cur})[0]}
+function D(){var d=S.insp[S.cur];if(!d){d=S.insp[S.cur]={m:{docs:{}},sp:[],df:[],act:""}}d.m=d.m||{};d.m.docs=d.m.docs||{};return d}
+function fd(a){return a.date?new Date(a.date+"T00:00").toLocaleDateString("ar-SA",{weekday:"long",year:"numeric",month:"long",day:"numeric"}):""}
+function phone(p){var d=String(p||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d.charAt(0)==="0")d="966"+d.slice(1);return d}
+function catIdx(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return i;return 98}
+function findDf(id){return D().df.filter(function(x){return x.id===id})[0]}
+function rr(){var y=window.scrollY;drawInsp();window.scrollTo(0,y)}
+
+/* صور: IndexedDB */
+function idb(cb){if(DB)return cb(DB);try{var r=indexedDB.open("insp-photos",1);r.onupgradeneeded=function(){r.result.createObjectStore("p")};r.onsuccess=function(){DB=r.result;cb(DB)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function idbPut(id,v){var bad=function(){toast("تعذر حفظ الصورة بشكل دائم")};idb(function(db){if(!db)return bad();try{var tx=db.transaction("p","readwrite");tx.objectStore("p").put(v,id);tx.onerror=bad}catch(e){bad()}})}
+function idbDel(id){delete IMG[id];idb(function(db){if(db)try{db.transaction("p","readwrite").objectStore("p").delete(id)}catch(e){}})}
+function photosInit(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}idb(function(db){if(!db)return draw();try{var rq=db.transaction("p").objectStore("p").openCursor();rq.onsuccess=function(){var c=rq.result;if(c){IMG[c.key]=c.value;c.continue()}else draw()};rq.onerror=function(){draw()}}catch(e){draw()}})}
+function shrink(f,cb){var r=new FileReader();r.onerror=function(){toast("تعذر قراءة الصورة");cb(null)};r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.65))};im.onerror=function(){toast("تعذر قراءة الصورة");cb(null)};im.src=r.result};r.readAsDataURL(f)}
+
+/* التنقل */
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id===b.dataset.t)});
+draw();window.scrollTo(0,0)}});
+function goTab(t){document.querySelector('nav button[data-t="'+t+'"]').click()}
+
+/* المواعيد */
+function drawAppts(){
+var l=S.appts.slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+$("alist").innerHTML=l.length?l.map(function(a){
+var msg=encodeURIComponent("السلام عليكم "+a.n+"، أؤكد لكم موعد فحص العقار في "+a.addr+" يوم "+fd(a)+(a.time?" الساعة "+a.time:"")+". "+(S.me.n||""));
+return '<div class="card"><div class="row"><b>'+esc(a.n)+'</b><span class="tag">'+esc(a.st)+'</span></div>'+
+'<div class="hint">'+esc(a.k)+' – '+esc(a.addr)+'</div><div>'+esc(fd(a))+' '+esc(a.time)+'</div>'+
+'<div class="row"><div><button class="b" data-a="go" data-id="'+a.id+'">ابدأ الفحص</button>'+
+(a.p?'<a class="b s" href="https://wa.me/'+phone(a.p)+'?text='+msg+'" target="_blank" rel="noopener">تأكيد بواتساب</a>':'')+
+'</div><button class="x" data-a="dela" data-id="'+a.id+'">حذف</button></div></div>'}).join(""):'<div class="empty">لا توجد مواعيد بعد. أضف أول موعد من النموذج أعلاه.</div>'}
+
+/* الفحص */
+function dfFull(x,i){
+return '<div class="df" data-did="'+x.id+'"><div class="row"><b data-a="tgl" data-id="'+x.id+'" style="cursor:pointer">▾ مشكلة '+(i+1)+(x.c?": "+esc(x.c):"")+'</b><button class="x" data-a="deldf" data-id="'+x.id+'">حذف</button></div>'+
+'<label>البند (جدران، بلاط، ...)</label><input data-f="c" list="cats" value="'+esc(x.c)+'" placeholder="اختر أو اكتب">'+ckHtml(x.c)+
+'<label>الدرجة</label><div class="seg">'+[1,2,3,0].map(function(v){return '<button class="s'+v+(x.g===v?" on":"")+'" data-a="grade" data-id="'+x.id+'" data-v="'+v+'">'+(v?v+" ":"")+GL[v]+'</button>'}).join("")+'</div>'+
+
+'<label>العدد (اختياري)</label><input data-f="q" value="'+esc(x.q)+'" placeholder="مثال: 6 بلاطات">'+'<label class="ck"><input type="checkbox" data-sf="'+x.id+'"'+(x.s?" checked":"")+'> أولوية سلامة</label>'+'<label>وصف المشكلة (أو سبب عدم الجاهزية)</label><textarea data-f="n" placeholder="ماذا لاحظت؟">'+esc(x.n)+'</textarea>'+
+'<div class="th">'+x.ph.map(function(p){return '<div><img src="'+(IMG[p]||"")+'" alt="صورة المشكلة"><button data-a="delph" data-id="'+x.id+'" data-p="'+p+'" aria-label="حذف الصورة">✕</button></div>'}).join("")+'</div>'+
+'<button class="b" data-a="cam" data-id="'+x.id+'">📷 التقاط صور</button><input type="file" accept="image/*" capture="environment" hidden data-pf="'+x.id+'"><button class="b s" data-a="addph">من المعرض</button><input type="file" accept="image/*" multiple hidden data-pf="'+x.id+'"></div>'}
+
+function drawInsp(){
+$("cur").innerHTML=S.appts.length?S.appts.map(function(a){return '<option value="'+a.id+'"'+(a.id===S.cur?" selected":"")+'>'+esc(a.n)+' – '+esc(a.addr)+'</option>'}).join(""):'<option>لا توجد مواعيد</option>';
+if(!cur()){$("ibody").innerHTML='<div class="empty">أضف موعداً أولاً ثم ابدأ الفحص.</div>';return}
+var d=D(),m=d.m;
+var h='<details class="card"><summary><b>بيانات الزيارة والمستندات</b></summary><div class="two"><div><label>رقم المبنى</label><input data-m="bn" value="'+esc(m.bn)+'"></div><div><label>الطقس</label><input data-m="wx" value="'+esc(m.wx)+'"></div></div><label>الحاضرون أثناء الفحص</label><input data-m="pt" value="'+esc(m.pt)+'"><label>المستندات المتوفرة</label>'+
+DOCS.map(function(k){return '<label class="ck"><input type="checkbox" data-doc="'+k[0]+'"'+(m.docs[k[0]]?" checked":"")+'> '+k[1]+'</label>'}).join("")+'</details>';
+h+='<div class="card"><h2>١. اختر الفراغ</h2><div class="chips">'+d.sp.map(function(s){var n=d.df.filter(function(x){return x.sp===s.id}).length;return '<button class="chip'+(d.act===s.id?" on":"")+'" data-a="selsp" data-id="'+s.id+'">'+esc(s.name)+'<i>'+n+'</i></button>'}).join("")+'</div>'+
+'<div class="two"><div><label for="st">إضافة فراغ جديد</label><select id="st">'+TYPES.map(function(t,i){return '<option value="'+i+'">'+t+'</option>'}).join("")+'</select></div><div><label for="sn">اسم مخصص (اختياري)</label><input id="sn" placeholder="مثال: غرفة النوم الرئيسية"></div></div><button class="b" data-a="addsp">إضافة الفراغ</button></div>';
+var sp=d.sp.filter(function(s){return s.id===d.act})[0];
+if(!sp)h+='<div class="empty">أضف فراغاً أو اختر واحداً لتسجيل مشاكله.</div>';
+else{var l=d.df.filter(function(x){return x.sp===sp.id});
+h+='<div class="card"><div class="row"><h2>٢. مشاكل: '+esc(sp.name)+'</h2><button class="x" data-a="delsp" data-id="'+sp.id+'">حذف الفراغ</button></div>'+
+'<p class="hint">اضغط على البند الذي فيه مشكلة لتسجيلها:</p><div class="chips">'+CATS.map(function(c){return '<button class="chip" data-a="adddf" data-c="'+c[0]+'">＋ '+c[0]+'</button>'}).join("")+'</div>'+
+'<details><summary class="hint">بنود الفحص للتذكير (من كتاب الفحص)</summary>'+CATS.filter(function(c){return CK[c[0]]}).map(function(c){return '<details><summary class="hint"><b>'+c[0]+'</b></summary>'+ckList(c[0])+'</details>'}).join("")+'</details>'+
+(l.length?l.map(dfHtml).join(""):'<div class="empty">لا مشاكل مسجلة هنا. إن كان الفراغ سليماً فانتقل للفراغ التالي.</div>')+'</div>'}
+$("ibody").innerHTML=h}
+
+/* التقرير */
+function drawRep(){$("in").value=S.me.n;$("il").value=S.me.l;$("idv").value=S.me.dv||"";$("ipb").checked=S.me.pb!==false;Array.prototype.forEach.call(document.querySelectorAll("#modeseg button"),function(b){b.classList.toggle("on",b.dataset.v===(S.me.mode||"o"))});drawRep2()}
+function repData(){var d=D(),ids={};d.sp.forEach(function(s){ids[s.id]=1});var all=d.df.filter(function(x){return ids[x.sp]}),c={0:0,1:0,2:0,3:0};all.forEach(function(x){c[x.g]++});return{d:d,all:all,c:c}}
+function verdict(c,n){if(!n)return"";return (c[0]?"("+c[0]+" بند غير جاهز للفحص) ":"")+(c[3]?"غير مطابق: توجد عيوب جسيمة تستوجب إجراءً فورياً":c[2]?"مطابق مع عيوب تستوجب الإصلاح":c[1]?"مطابق مع ملاحظات بسيطة":"مطابق")}
+function drawRep2(){
+$("who").textContent=S.me.n;var a=cur();
+if(!a){$("out").innerHTML='<div class="empty">اختر موعداً وسجّل مشاكل الفحص ليظهر التقرير.</div>';return}
+var K=S.me.mode==="c",r=repData();if(K)r.all=r.all.filter(function(x){return x.g});$("out").className="card "+(K?"mode-c":"mode-o");var d=r.d,c=r.c,m=d.m,docs=DOCS.filter(function(k){return m.docs[k[0]]}).map(function(k){return k[1]}),miss=DOCS.filter(function(k){return !m.docs[k[0]]}).map(function(k){return k[1]});
+var h=(S.me.logo?'<img src="'+S.me.logo+'" alt="الشعار" style="max-height:90px;display:block;margin:0 auto 8px">':'')+'<h2 class="oo">تقرير فحص مبنى</h2><h2 class="cc">أمر أعمال إصلاح (للمقاول)</h2><div class="oo"><b>العميل:</b> '+esc(a.n)+'</div><div><b>العقار:</b> '+esc(a.k)+' – '+esc(a.addr)+'</div><div><b>تاريخ الفحص:</b> '+esc(fd(a))+'</div>'+
+(m.bn?'<div><b>رقم المبنى:</b> '+esc(m.bn)+'</div>':'')+(m.pt?'<div><b>الحاضرون:</b> '+esc(m.pt)+'</div>':'')+(m.wx?'<div><b>الطقس:</b> '+esc(m.wx)+'</div>':'')+
+'<div class="oo"><b>المستندات المتوفرة:</b> '+(docs.length?esc(docs.join("، ")):"لا شيء")+'</div>'+(miss.length&&docs.length?'<div class="oo"><b>غير المتوفرة:</b> '+esc(miss.join("، "))+'</div>':'')+
+'<div class="sum"><div><b>'+(c[1]+c[2]+c[3])+'</b>إجمالي المشاكل</div><div><b style="color:var(--warn)">'+c[1]+'</b>بسيط</div><div><b style="color:#c2571a">'+c[2]+'</b>عيب</div><div><b style="color:var(--bad)">'+c[3]+'</b>جسيم</div><div class="oo"><b style="color:var(--mute)">'+c[0]+'</b>غير جاهز</div></div>';
+var v=verdict(c,d.sp.length);if(v)h+='<p class="oo"><b>نتيجة الفحص:</b> '+v+'</p>';h+=safeList(r.all,d);
+if(!d.sp.length){$("out").innerHTML=h+'<div class="empty">لم تُضف فراغات بعد.</div>';return}
+var cat={};r.all.filter(function(x){return x.g}).forEach(function(x){var k=x.c||"غير محدد";var o=cat[k]=cat[k]||{n:0,s:{}};o.n++;var sn=d.sp.filter(function(s){return s.id===x.sp})[0].name;o.s[sn]=(o.s[sn]||0)+1});
+var ks=Object.keys(cat).sort(function(p,q){return catIdx(p)-catIdx(q)});
+if(ks.length)h+='<h3>جدول أعمال الإصلاح حسب البند</h3><table><tr><th>البند</th><th>العدد</th><th>الأماكن</th><th class="cc">تم الإصلاح</th></tr>'+ks.map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+cat[k].n+'</td><td>'+esc(Object.keys(cat[k].s).map(function(s){return s+" ("+cat[k].s[s]+")"}).join("، "))+'</td><td class="cc">☐</td></tr>'}).join("")+'</table>';
+var n=0;
+d.sp.forEach(function(s){
+var l=r.all.filter(function(x){return x.sp===s.id}).sort(function(p,q){return catIdx(p.c)-catIdx(q.c)||(p.c<q.c?-1:p.c>q.c?1:0)||q.g-p.g});
+h+='<h3 class="sph'+(S.me.pb!==false&&l.length?' pb':'')+'">'+esc(s.name)+' ('+l.length+')</h3>';
+if(!l.length){h+='<p class="hint">لا ملاحظات.</p>';return}
+var last=null;
+l.forEach(function(x){var k=x.c||"غير محدد";if(k!==last){h+='<h4>'+esc(k)+'</h4><div class="rd rdh"><div class="c1">#</div><div class="c2">الملاحظة</div><div class="c3">الدرجة</div><div class="c4">الصور</div></div>';last=k}n++;
+h+='<div class="rd r'+x.g+'"><div class="c1"><b>#'+n+'</b></div><div class="rdt c2">'+(x.n?esc(x.n).replace(/\n/g,"<br>"):"")+(x.q?' <b>('+esc(x.q)+')</b>':'')+
+'<div class="hint cc">☐ تم الإصلاح &nbsp; التاريخ: ........</div></div><div class="c3"><span class="tag">'+(x.g?"درجة "+x.g+"<br>":"")+GL[x.g]+'</span>'+(x.s?'<span class="tag" style="color:var(--bad);border-color:var(--bad)">أولوية سلامة</span>':'')+'</div><div class="c4 phr">'+x.ph.map(function(p){return '<img src="'+(IMG[p]||"")+'" alt="صورة المشكلة">'}).join("")+'</div></div>'})});
+h+='<h3>مفتاح الدرجات</h3><ul><li>درجة 1 – بسيط: لا يؤثر على الجودة أو السلامة لكنه يخالف العقد.</li><li>درجة 2 – عيب: يمكن إصلاحه بإجراء متوسط، مثل شرخ جداري بلا أثر إنشائي.</li><li>درجة 3 – جسيم: يؤثر على الاستقرار الإنشائي أو سلامة الاستخدام ويستوجب إجراءً فورياً.</li></ul>'+
+(S.me.dv?'<p><b>الأجهزة المستخدمة:</b> '+esc(S.me.dv)+'</p>':'')+'<p class="hint">المرجع: كتاب الفحص (TÜV SÜD 2021) وكود البناء السعودي SBC 1101 و1102. الفحص بصري غير إتلافي، ولا يشمل الهيكل الإنشائي أو ما خلف الجدران أو الأجزاء التي تعذر الوصول إليها، ولا يحدد أسباب العيوب.</p><p><b>الفاحص:</b> '+esc(S.me.n)+(S.me.l?' – ترخيص رقم '+esc(S.me.l):"")+'</p>';
+h+='<div class="cc" style="margin-top:14px"><b>المقاول:</b> ____________ &nbsp; <b>التوقيع:</b> ____________ &nbsp; <b>تاريخ الإنجاز:</b> ____________</div>';$("out").innerHTML=h}
+function summary(){var a=cur();if(!a)return"";var r=repData(),d=r.d;if(S.me.mode==="c"){var w=r.all.filter(function(x){return x.g});return "السلام عليكم،\nأمر أعمال إصلاح: "+a.k+" – "+a.addr+"\nعدد الأعمال: "+w.length+" (منها أولوية سلامة: "+w.filter(function(x){return x.s}).length+")\nالتفاصيل بالصور في التقرير المرفق.\n"+(S.me.n||"")}
+return "السلام عليكم "+a.n+"،\nنتيجة فحص "+a.k+" في "+a.addr+":\nإجمالي المشاكل: "+r.all.length+" (بسيط "+r.c[1]+" | عيب "+r.c[2]+" | جسيم "+r.c[3]+")\n"+
+d.sp.map(function(s){return "- "+s.name+": "+r.all.filter(function(x){return x.sp===s.id}).length}).join("\n")+"\nالتقرير الكامل بالصور مرفق.\n"+(S.me.n||"")+(S.me.l?" – ترخيص "+S.me.l:"")}
+
+/* الأحداث */
+var sureT={};
+function sure(b){if(b.dataset.sure)return true;var t=b.textContent;b.dataset.sure=1;b.textContent="اضغط للتأكيد";setTimeout(function(){b.dataset.sure="";b.textContent=t},3000);return false}
+function dropDf(x){x.ph.forEach(idbDel)}
+document.addEventListener("click",function(e){
+var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,id=b.dataset.id,d,x;
+if(a==="addappt"){var o={id:"a"+Date.now(),n:$("cn").value.trim(),p:$("cp").value.trim(),e:$("ce").value.trim(),addr:$("ca").value.trim(),date:$("cd").value,time:$("ct").value,k:$("ck").value,st:"محجوز"};
+if(!o.n||!o.addr||!o.date){b.textContent="أدخل الاسم والعنوان والتاريخ";setTimeout(function(){b.textContent="حفظ الموعد"},2000);return}
+S.appts.push(o);S.cur=S.cur||o.id;save();["cn","cp","ce","ca"].forEach(function(i){$(i).value=""});drawAppts()}
+else if(a==="go"){S.cur=id;cur().st="قيد الفحص";save();goTab("insp")}
+else if(a==="dela"){if(!sure(b))return;var dd=S.insp[id];if(dd)dd.df.forEach(dropDf);delete S.insp[id];S.appts=S.appts.filter(function(p){return p.id!==id});if(S.cur===id)S.cur=S.appts[0]?S.appts[0].id:"";save();draw()}
+else if(a==="addsp"){d=D();var t=TYPES[+$("st").value],base=$("sn").value.trim()||t,nm=base,i=2;while(d.sp.some(function(s){return s.name===nm}))nm=base+" "+(i++);var s={id:"s"+Date.now(),name:nm,t:t};d.sp.push(s);d.act=s.id;save();rr()}
+else if(a==="selsp"){D().act=id;save();rr()}
+else if(a==="delsp"){if(!sure(b))return;d=D();d.df.filter(function(q){return q.sp===id}).forEach(dropDf);d.df=d.df.filter(function(q){return q.sp!==id});d.sp=d.sp.filter(function(s){return s.id!==id});d.act=d.sp[0]?d.sp[0].id:"";save();rr()}
+else if(a==="adddf"){d=D();x={id:"d"+Date.now(),sp:d.act,c:b.dataset.c==="أخرى"?"":b.dataset.c,g:2,l:"",n:"",ph:[]};d.df.push(x);OPEN={};OPEN[x.id]=1;save();rr();var el=document.querySelector('[data-did="'+x.id+'"]');if(el){el.scrollIntoView({block:"center"});var ta=el.querySelector("[data-f=l]");if(ta)ta.focus()}}
+else if(a==="deldf"){if(!sure(b))return;d=D();x=findDf(id);dropDf(x);d.df=d.df.filter(function(q){return q.id!==id});save();rr()}
+else if(a==="grade"){x=findDf(id);x.g=+b.dataset.v;save();b.parentNode.querySelectorAll("button").forEach(function(q){q.classList.toggle("on",q===b)})}
+else if(a==="cam"){camOpen(id)}
+else if(a==="bkx"){backupExport()}
+else if(a==="mode"){S.me.mode=b.dataset.v;save();drawRep()}
+else if(a==="tgl"){OPEN[id]=!OPEN[id];rr()}
+else if(a==="addph"){b.nextElementSibling.click()}
+else if(a==="delph"){x=findDf(id);x.ph=x.ph.filter(function(p){return p!==b.dataset.p});idbDel(b.dataset.p);save();rr()}
+else if(a==="wa"){var ap=cur();if(ap)window.open("https://wa.me/"+phone(S.me.mode==="c"?"":ap.p)+"?text="+encodeURIComponent(summary()),"_blank")}
+else if(a==="em"){var ap2=cur();if(ap2)window.open("mailto:"+encodeURIComponent(S.me.mode==="c"?"":ap2.e||"")+"?subject="+encodeURIComponent("تقرير فحص "+ap2.addr)+"&body="+encodeURIComponent(summary()))}
+else if(a==="cp2"){var tx=summary();try{navigator.clipboard.writeText(tx).then(function(){b.textContent="تم النسخ"})}catch(er){b.textContent="تعذر النسخ"}setTimeout(function(){b.textContent="نسخ الملخص"},2000)}
+});
+document.addEventListener("input",function(e){var t=e.target;
+if(t.dataset.f){var x=findDf(t.closest(".df").dataset.did);x[t.dataset.f]=t.value;save()}
+else if(t.dataset.m){D().m[t.dataset.m]=t.value;save()}
+else if(t.id==="in"||t.id==="il"||t.id==="idv"){S.me.n=$("in").value;S.me.l=$("il").value;S.me.dv=$("idv").value;save();drawRep2()}});
+document.addEventListener("change",function(e){var t=e.target;
+if(t.id==="cur"){S.cur=t.value;save();drawInsp()}
+else if(t.dataset.doc){D().m.docs[t.dataset.doc]=t.checked;save()}
+else if(t.dataset.f==="c"){rr()}
+else if(t.id==="bkf"){backupImport(t.files[0]);t.value=""}
+else if(t.id==="ipb"){S.me.pb=t.checked;save();drawRep2()}
+else if(t.dataset.sf){findDf(t.dataset.sf).s=t.checked;save()}
+else if(t.id==="ilogo"){var lf=t.files[0];if(lf)shrink(lf,function(u){if(u){S.me.logo=u;save();drawRep2()}})}
+else if(t.dataset.pf){var x=findDf(t.dataset.pf),fs=Array.prototype.slice.call(t.files),n=fs.length;if(!n)return;
+fs.forEach(function(f){shrink(f,function(u){if(u){var id="p"+Date.now()+Math.random().toString(36).slice(2,6);IMG[id]=u;idbPut(id,u);x.ph.push(id)}if(--n===0){save();rr()}})})}});
+
+function safeList(all,d){var l=all.filter(function(x){return x.s});if(!l.length)return"";return '<h3 style="color:var(--bad)">أولويات السلامة</h3><ul>'+l.map(function(x){var s=d.sp.filter(function(p){return p.id===x.sp})[0];return '<li><b>'+esc(s?s.name:"")+':</b> '+esc((x.c||"")+(x.n?" – "+x.n:""))+'</li>'}).join("")+'</ul>'}
+var CAM={st:null,id:null,n:0};
+function camClose(){if(CAM.st)CAM.st.getTracks().forEach(function(t){t.stop()});CAM.st=null;var o=$("cam");if(o)o.remove();save();rr()}
+function camOpen(id){
+var fail=function(){toast("تعذر فتح الكاميرا. اسمح بالكاميرا للموقع من إعدادات المتصفح، أو صوّر بكاميرا الجوال ثم اختر من المعرض.")};
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail();
+navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}).then(function(st){
+CAM.st=st;CAM.id=id;CAM.n=0;
+var o=document.createElement("div");o.id="cam";o.style.cssText="position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column";
+o.innerHTML='<video id="camv" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video><div style="display:flex;gap:14px;justify-content:center;align-items:center;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));background:#000"><button class="b" id="camx" style="background:#333;border-color:#333;color:#fff;margin:0">إنهاء</button><button class="b" id="camc" style="background:#fff;color:#000;border-color:#fff;font-size:18px;padding:12px 30px;margin:0">التقاط</button><span id="camn" style="color:#fff;min-width:60px">الصور: 0</span></div>';
+document.body.appendChild(o);var v=$("camv");v.srcObject=st;
+$("camx").onclick=camClose;
+$("camc").onclick=function(){if(!v.videoWidth)return;var k=Math.min(1,1000/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);var u=c.toDataURL("image/jpeg",0.65),pid="p"+Date.now()+Math.random().toString(36).slice(2,6),x=findDf(CAM.id);IMG[pid]=u;idbPut(pid,u);x.ph.push(pid);CAM.n++;$("camn").textContent="الصور: "+CAM.n;save();v.style.opacity=.3;setTimeout(function(){v.style.opacity=1},120)};
+}).catch(fail)}
+var OPEN={};
+function dfHtml(x,i){if(OPEN[x.id])return dfFull(x,i);return '<div class="df" data-did="'+x.id+'"><div class="row dfh" data-a="tgl" data-id="'+x.id+'"><span>▸ <b>'+(i+1)+'</b> · '+esc(x.c||"بدون بند")+(x.q?" ("+esc(x.q)+")":"")+'</span><span><span class="tag">'+(x.g?"درجة "+x.g:"غير جاهز")+'</span>'+(x.s?' <span class="tag" style="color:var(--bad);border-color:var(--bad)">سلامة</span>':'')+(x.ph.length?' 📷'+x.ph.length:'')+'</span></div></div>'}
+function backupExport(){var blob=new Blob([JSON.stringify({v:1,S:S,ph:IMG})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mufattish-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);toast("تم تجهيز النسخة الاحتياطية",true)}
+function backupImport(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!o.S||!o.S.appts)throw 0;S=o.S;save();Object.keys(o.ph||{}).forEach(function(k){IMG[k]=o.ph[k];idbPut(k,o.ph[k])});draw();toast("تمت الاستعادة",true)}catch(e){toast("الملف غير صالح")}};r.readAsText(f)}
+function draw(){drawAppts();drawInsp();drawRep()}
+$("cats").innerHTML=CATS.map(function(c){return '<option value="'+c[0]+'">'}).join("");
+load();draw();photosInit();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
