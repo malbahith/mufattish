@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>مفتش – إدارة فحص المباني</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f3864">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -59,9 +59,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid 
 .phr{display:flex;flex-wrap:wrap;gap:4px;width:232px;flex-shrink:0;align-content:flex-start}.phr img{width:72px;height:72px;object-fit:cover;border-radius:3px}@media(max-width:520px){.rd{grid-template-columns:30px 1fr 64px 150px}}
 .sph{text-align:center;background:var(--acc);color:var(--accf);border:0;padding:7px 10px;border-radius:4px;margin:14px 0 8px;font-size:18px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #out>div:not(.cc):not(.rd):not(.sum):has(>b:first-child){display:grid;grid-template-columns:140px 1fr;align-items:center;border:1px solid var(--line);margin-top:-1px;background:var(--bg)}#out>div:not(.cc):not(.rd):not(.sum)>b:first-child{background:var(--lbl);color:var(--acc);padding:4px 8px;margin-inline-end:8px;border-inline-end:1px solid var(--line);align-self:stretch}.rd.rdh{background:var(--tint);color:var(--acc);font-weight:700;text-align:center;border-radius:0;margin:-1px 0 0}.rd.rdh>div{justify-content:center;color:var(--acc)}
-.mode-c .oo,.mode-o .cc{display:none!important}.mode-c .sum{grid-template-columns:repeat(4,1fr)}
+.mode-c .oo,.mode-o .cc{display:none!important}
+#out.pdfmode .rd{grid-template-columns:34px 1fr 78px 232px;font-size:13px}#out.pdfmode .phr{width:auto}
+.item{flex-wrap:wrap}.mode-c .sum{grid-template-columns:repeat(4,1fr)}
 @media print{:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--acc:#1f3864;--accf:#fff;--tint:#d9e2f3;--lbl:#e9edf5;-webkit-print-color-adjust:exact;print-color-adjust:exact}body::before,header,.noprint{display:none!important}section{display:none!important}#rep{display:block!important}.card{border:0;padding:0}body{background:#fff}main{padding:0}.rd{font-size:12px;grid-template-columns:28px 1fr 70px 204px}.rd>div{padding:3px 6px}.phr img{width:64px;height:64px}h3{margin:10px 0 2px}h4{margin:6px 0 2px}.pb{break-before:page;page-break-before:always;margin-top:0}}
 </style>
+<script src="html-to-image.js" defer></script>
+<script src="jspdf.umd.min.js" defer></script>
 </head>
 <body>
 <header>
@@ -86,7 +90,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid 
 <button class="b" data-a="addappt" id="add">حفظ الموعد</button>
 </div>
 <div id="alist"></div>
-<div class="card"><h2>النسخة الاحتياطية</h2><p class="hint">احتفظ بنسخة قبل مسح بيانات المتصفح أو تغيير الجوال. تشمل المواعيد والفحوصات والصور.</p><button class="b" data-a="bkx">تصدير نسخة احتياطية</button><label class="b s" style="cursor:pointer">استعادة من ملف<input type="file" id="bkf" accept=".json,application/json" hidden></label></div>
+<div id="trash"></div>
+<div class="card"><h2>حماية البيانات والنسخة الاحتياطية</h2><p class="hint" id="bkinfo"></p><button class="b" data-a="bks">إرسال نسخة احتياطية (واتساب / بريد / Drive)</button><button class="b s" data-a="bkx">حفظ نسخة في الجهاز</button><label class="b s" style="cursor:pointer">استعادة من ملف<input type="file" id="bkf" hidden></label><p class="hint">بياناتك محفوظة على هذا الجهاز. أرسل لنفسك نسخة احتياطية أسبوعياً لتبقى محفوظة خارج الجهاز.</p></div>
 </section>
 
 <section id="insp">
@@ -102,12 +107,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid 
 </div>
 <div class="card" id="out"></div>
 <div class="card noprint">
-<div class="row"><div>
-<button class="b" data-a="wa">إرسال عبر واتساب</button>
-<button class="b s" data-a="em">إرسال بالبريد</button>
+<h2>تصدير وإرسال التقرير</h2>
+<p class="hint">اختر أولاً «تقرير المالك» أو «تقرير المقاول» من الأعلى، ثم جهّز الملف.</p>
+<button class="b" data-a="pdfgen" id="pdfgen">📄 تجهيز ملف PDF</button>
+<div id="pdfact" style="display:none"><button class="b" data-a="pdfshare">إرسال (واتساب / بريد)</button><button class="b s" data-a="pdfsave">حفظ في الجهاز</button></div>
+<p class="hint" id="pdfst"></p>
+<details><summary class="hint">إرسال ملخص نصي فقط</summary>
+<button class="b s" data-a="wa">واتساب</button>
+<button class="b s" data-a="em">بريد</button>
 <button class="b s" data-a="cp2" id="cp2">نسخ الملخص</button>
-</div></div>
-<p class="hint">لحفظ التقرير بصوره كملف PDF يُرسل للمقاول: من أعلى الصفحة اختر Export ثم PDF. الأزرار أعلاه ترسل ملخصاً نصياً فقط.</p>
+</details>
 </div>
 </section>
 </main>
@@ -155,10 +164,14 @@ var GL=["غير جاهز للفحص","بسيط","عيب","جسيم"];
 var S={appts:[],insp:{},cur:"",me:{n:"",l:""}},IMG={},DB=null;
 var $=function(i){return document.getElementById(i)};
 function load(){try{var r=localStorage.getItem("insp-v1");if(r){var o=JSON.parse(r);if(o&&o.appts){S=o;Object.keys(S.insp).forEach(function(k){if(!S.insp[k]||!S.insp[k].df)delete S.insp[k]})}}}catch(e){}}
-function save(){try{localStorage.setItem("insp-v1",JSON.stringify(S))}catch(e){toast("تعذر الحفظ: المساحة ممتلئة. أنهِ هذا الفحص أو احذف بعض البيانات.")}}
+var STT=null,STATE=null,PERS=null;
+function save(){S.t=Date.now();try{localStorage.setItem("insp-v1",JSON.stringify(S))}catch(e){toast("تعذر الحفظ على الجهاز: المساحة ممتلئة.")}clearTimeout(STT);STT=setTimeout(idbState,500)}
+function idbState(){idb(function(db){if(!db)return;try{db.transaction("p","readwrite").objectStore("p").put(JSON.stringify(S),"__state")}catch(e){}})}
+function adoptState(){try{if(STATE){var o=JSON.parse(STATE);if(o&&o.appts&&((!S.t&&!S.appts.length)||(o.t&&o.t>(S.t||0)))){S=o;try{localStorage.setItem("insp-v1",JSON.stringify(S))}catch(e){}}}}catch(e){}idbState()}
+function live(){return S.appts.filter(function(a){return !a.del})}
 function toast(m,ok){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;background:"+(ok?"var(--acc)":"var(--bad)")+";color:#fff;padding:10px;border-radius:6px;z-index:20";document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function cur(){return S.appts.filter(function(a){return a.id===S.cur})[0]}
+function cur(){return S.appts.filter(function(a){return a.id===S.cur&&!a.del})[0]}
 function D(){var d=S.insp[S.cur];if(!d){d=S.insp[S.cur]={m:{docs:{}},sp:[],df:[],act:""}}d.m=d.m||{};d.m.docs=d.m.docs||{};return d}
 function fd(a){return a.date?new Date(a.date+"T00:00").toLocaleDateString("ar-SA",{weekday:"long",year:"numeric",month:"long",day:"numeric"}):""}
 function phone(p){var d=String(p||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d.charAt(0)==="0")d="966"+d.slice(1);return d}
@@ -170,7 +183,7 @@ function rr(){var y=window.scrollY;drawInsp();window.scrollTo(0,y)}
 function idb(cb){if(DB)return cb(DB);try{var r=indexedDB.open("insp-photos",1);r.onupgradeneeded=function(){r.result.createObjectStore("p")};r.onsuccess=function(){DB=r.result;cb(DB)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
 function idbPut(id,v){var bad=function(){toast("تعذر حفظ الصورة بشكل دائم")};idb(function(db){if(!db)return bad();try{var tx=db.transaction("p","readwrite");tx.objectStore("p").put(v,id);tx.onerror=bad}catch(e){bad()}})}
 function idbDel(id){delete IMG[id];idb(function(db){if(db)try{db.transaction("p","readwrite").objectStore("p").delete(id)}catch(e){}})}
-function photosInit(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}idb(function(db){if(!db)return draw();try{var rq=db.transaction("p").objectStore("p").openCursor();rq.onsuccess=function(){var c=rq.result;if(c){IMG[c.key]=c.value;c.continue()}else draw()};rq.onerror=function(){draw()}}catch(e){draw()}})}
+function photosInit(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}idb(function(db){if(!db)return draw();try{var rq=db.transaction("p").objectStore("p").openCursor();rq.onsuccess=function(){var c=rq.result;if(c){if(c.key==="__state"){STATE=c.value}else IMG[c.key]=c.value;c.continue()}else{adoptState();draw()}};rq.onerror=function(){draw()}}catch(e){draw()}})}
 function shrink(f,cb){var r=new FileReader();r.onerror=function(){toast("تعذر قراءة الصورة");cb(null)};r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);cx.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.65))};im.onerror=function(){toast("تعذر قراءة الصورة");cb(null)};im.src=r.result};r.readAsDataURL(f)}
 
 /* التنقل */
@@ -182,7 +195,7 @@ function goTab(t){document.querySelector('nav button[data-t="'+t+'"]').click()}
 
 /* المواعيد */
 function drawAppts(){
-var l=S.appts.slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+var l=live().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
 $("alist").innerHTML=l.length?l.map(function(a){
 var msg=encodeURIComponent("السلام عليكم "+a.n+"، أؤكد لكم موعد فحص العقار في "+a.addr+" يوم "+fd(a)+(a.time?" الساعة "+a.time:"")+". "+(S.me.n||""));
 return '<div class="card"><div class="row"><b>'+esc(a.n)+'</b><span class="tag">'+esc(a.st)+'</span></div>'+
@@ -202,7 +215,7 @@ return '<div class="df" data-did="'+x.id+'"><div class="row"><b data-a="tgl" dat
 '<button class="b" data-a="cam" data-id="'+x.id+'">📷 التقاط صور</button><input type="file" accept="image/*" capture="environment" hidden data-pf="'+x.id+'"><button class="b s" data-a="addph">من المعرض</button><input type="file" accept="image/*" multiple hidden data-pf="'+x.id+'"></div>'}
 
 function drawInsp(){
-$("cur").innerHTML=S.appts.length?S.appts.map(function(a){return '<option value="'+a.id+'"'+(a.id===S.cur?" selected":"")+'>'+esc(a.n)+' – '+esc(a.addr)+'</option>'}).join(""):'<option>لا توجد مواعيد</option>';
+$("cur").innerHTML=live().length?live().map(function(a){return '<option value="'+a.id+'"'+(a.id===S.cur?" selected":"")+'>'+esc(a.n)+' – '+esc(a.addr)+'</option>'}).join(""):'<option>لا توجد مواعيد</option>';
 if(!cur()){$("ibody").innerHTML='<div class="empty">أضف موعداً أولاً ثم ابدأ الفحص.</div>';return}
 var d=D(),m=d.m;
 var h='<details class="card"><summary><b>بيانات الزيارة والمستندات</b></summary><div class="two"><div><label>رقم المبنى</label><input data-m="bn" value="'+esc(m.bn)+'"></div><div><label>الطقس</label><input data-m="wx" value="'+esc(m.wx)+'"></div></div><label>الحاضرون أثناء الفحص</label><input data-m="pt" value="'+esc(m.pt)+'"><label>المستندات المتوفرة</label>'+
@@ -223,7 +236,7 @@ function drawRep(){$("in").value=S.me.n;$("il").value=S.me.l;$("idv").value=S.me
 function repData(){var d=D(),ids={};d.sp.forEach(function(s){ids[s.id]=1});var all=d.df.filter(function(x){return ids[x.sp]}),c={0:0,1:0,2:0,3:0};all.forEach(function(x){c[x.g]++});return{d:d,all:all,c:c}}
 function verdict(c,n){if(!n)return"";return (c[0]?"("+c[0]+" بند غير جاهز للفحص) ":"")+(c[3]?"غير مطابق: توجد عيوب جسيمة تستوجب إجراءً فورياً":c[2]?"مطابق مع عيوب تستوجب الإصلاح":c[1]?"مطابق مع ملاحظات بسيطة":"مطابق")}
 function drawRep2(){
-$("who").textContent=S.me.n;var a=cur();
+$("who").textContent=S.me.n;PDFB=null;var pa=$("pdfact");if(pa)pa.style.display="none";var a=cur();
 if(!a){$("out").innerHTML='<div class="empty">اختر موعداً وسجّل مشاكل الفحص ليظهر التقرير.</div>';return}
 var K=S.me.mode==="c",r=repData();if(K)r.all=r.all.filter(function(x){return x.g});$("out").className="card "+(K?"mode-c":"mode-o");var d=r.d,c=r.c,m=d.m,docs=DOCS.filter(function(k){return m.docs[k[0]]}).map(function(k){return k[1]}),miss=DOCS.filter(function(k){return !m.docs[k[0]]}).map(function(k){return k[1]});
 var h=(S.me.logo?'<img src="'+S.me.logo+'" alt="الشعار" style="max-height:90px;display:block;margin:0 auto 8px">':'')+'<h2 class="oo">تقرير فحص مبنى</h2><h2 class="cc">أمر أعمال إصلاح (للمقاول)</h2><div class="oo"><b>العميل:</b> '+esc(a.n)+'</div><div><b>العقار:</b> '+esc(a.k)+' – '+esc(a.addr)+'</div><div><b>تاريخ الفحص:</b> '+esc(fd(a))+'</div>'+
@@ -261,7 +274,13 @@ if(a==="addappt"){var o={id:"a"+Date.now(),n:$("cn").value.trim(),p:$("cp").valu
 if(!o.n||!o.addr||!o.date){b.textContent="أدخل الاسم والعنوان والتاريخ";setTimeout(function(){b.textContent="حفظ الموعد"},2000);return}
 S.appts.push(o);S.cur=S.cur||o.id;save();["cn","cp","ce","ca"].forEach(function(i){$(i).value=""});drawAppts()}
 else if(a==="go"){S.cur=id;cur().st="قيد الفحص";save();goTab("insp")}
-else if(a==="dela"){if(!sure(b))return;var dd=S.insp[id];if(dd)dd.df.forEach(dropDf);delete S.insp[id];S.appts=S.appts.filter(function(p){return p.id!==id});if(S.cur===id)S.cur=S.appts[0]?S.appts[0].id:"";save();draw()}
+else if(a==="dela"){if(!sure(b))return;var da=S.appts.filter(function(p){return p.id===id})[0];if(da)da.del=Date.now();if(S.cur===id){var lv=live();S.cur=lv[0]?lv[0].id:""}save();draw();toast("نُقل إلى المحذوفات ويمكن استعادته",true)}
+else if(a==="restore"){var ra=S.appts.filter(function(p){return p.id===id})[0];if(ra)delete ra.del;if(!S.cur)S.cur=id;save();draw()}
+else if(a==="purge"){if(!sure(b))return;var dd=S.insp[id];if(dd)dd.df.forEach(dropDf);delete S.insp[id];S.appts=S.appts.filter(function(p){return p.id!==id});save();draw()}
+else if(a==="pdfgen"){pdfGen()}
+else if(a==="pdfshare"){pdfShare()}
+else if(a==="pdfsave"){pdfSave()}
+else if(a==="bks"){backupShare()}
 else if(a==="addsp"){d=D();var t=TYPES[+$("st").value],base=$("sn").value.trim()||t,nm=base,i=2;while(d.sp.some(function(s){return s.name===nm}))nm=base+" "+(i++);var s={id:"s"+Date.now(),name:nm,t:t};d.sp.push(s);d.act=s.id;save();rr()}
 else if(a==="selsp"){D().act=id;save();rr()}
 else if(a==="delsp"){if(!sure(b))return;d=D();d.df.filter(function(q){return q.sp===id}).forEach(dropDf);d.df=d.df.filter(function(q){return q.sp!==id});d.sp=d.sp.filter(function(s){return s.id!==id});d.act=d.sp[0]?d.sp[0].id:"";save();rr()}
@@ -309,11 +328,44 @@ $("camc").onclick=function(){if(!v.videoWidth)return;var k=Math.min(1,1000/Math.
 }).catch(fail)}
 var OPEN={};
 function dfHtml(x,i){if(OPEN[x.id])return dfFull(x,i);return '<div class="df" data-did="'+x.id+'"><div class="row dfh" data-a="tgl" data-id="'+x.id+'"><span>▸ <b>'+(i+1)+'</b> · '+esc(x.c||"بدون بند")+(x.q?" ("+esc(x.q)+")":"")+'</span><span><span class="tag">'+(x.g?"درجة "+x.g:"غير جاهز")+'</span>'+(x.s?' <span class="tag" style="color:var(--bad);border-color:var(--bad)">سلامة</span>':'')+(x.ph.length?' 📷'+x.ph.length:'')+'</span></div></div>'}
-function backupExport(){var blob=new Blob([JSON.stringify({v:1,S:S,ph:IMG})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mufattish-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);toast("تم تجهيز النسخة الاحتياطية",true)}
+function dl(b,n){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},8000)}
+function backupBlob(){S.bk=Date.now();save();return new Blob([JSON.stringify({v:1,S:S,ph:IMG})],{type:"application/json"})}
+function backupName(x){return "mufattish-backup-"+new Date().toISOString().slice(0,10)+x}
+function backupExport(){dl(backupBlob(),backupName(".json"));toast("تم حفظ النسخة الاحتياطية في الجهاز",true);bkInfo()}
+function backupShare(){var b=backupBlob(),f=new File([b],backupName(".json"),{type:"application/json"});if(!(navigator.canShare&&navigator.canShare({files:[f]}))){f=new File([b],backupName(".txt"),{type:"text/plain"})}
+if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"نسخة احتياطية – مفتش"}).catch(function(e){if(e&&e.name!=="AbortError")toast("تعذرت المشاركة")})}else{dl(b,backupName(".json"));toast("المشاركة غير متاحة هنا. حُفظ الملف في الجهاز",true)}bkInfo()}
+function bkInfo(){var e=$("bkinfo");if(!e)return;var d=S.bk?Math.floor((Date.now()-S.bk)/864e5):null;e.style.color=((d===null||d>7)&&S.appts.length)?"var(--bad)":"var(--mute)";e.textContent=(d===null?"لم تأخذ نسخة احتياطية بعد.":"آخر نسخة احتياطية: قبل "+d+" يوم.")+(PERS===true?" التخزين الدائم: مفعّل.":PERS===false?" التخزين الدائم غير مفعّل، لذا أرسل نسخة احتياطية بانتظام.":"")}
+function drawTrash(){var d=S.appts.filter(function(a){return a.del});$("trash").innerHTML=d.length?'<details class="card"><summary><b>المحذوفات ('+d.length+')</b></summary>'+d.map(function(a){return '<div class="item"><span>'+esc(a.n)+' – '+esc(a.addr)+'</span><span><button class="x" style="color:var(--acc)" data-a="restore" data-id="'+a.id+'">استعادة</button> <button class="x" data-a="purge" data-id="'+a.id+'">حذف نهائي</button></span></div>'}).join("")+'</details>':""}
+var PDFB=null,PDFN="";
+function pdfStatus(m){var e=$("pdfst");if(e)e.textContent=m||""}
+function pdfSave(){if(PDFB)dl(PDFB,PDFN)}
+function pdfShare(){if(!PDFB)return;var f=new File([PDFB],PDFN,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:PDFN,text:summary()}).catch(function(e){if(e&&e.name!=="AbortError")toast("تعذرت المشاركة. اضغط حفظ ثم أرفق الملف يدوياً")})}else{pdfSave();toast("المشاركة المباشرة غير متاحة هنا. حُفظ الملف، أرفقه يدوياً بالواتساب أو البريد",true)}}
+async function pdfGen(){
+var a=cur();if(!a){toast("اختر موعداً أولاً");return}
+if(!window.htmlToImage||!window.jspdf){toast("مكتبة PDF لم تُحمَّل. افتح التطبيق مرة وأنت متصل بالإنترنت ثم أعد المحاولة");return}
+var out=$("out"),old=out.getAttribute("style"),btn=$("pdfgen"),K=S.me.mode==="c";
+btn.disabled=true;PDFB=null;$("pdfact").style.display="none";pdfStatus("جارٍ التجهيز... لا تغلق الصفحة");
+out.classList.add("pdfmode");out.style.cssText=(old||"")+";position:fixed;left:-12000px;top:0;width:740px;max-width:none;margin:0;background:#fff";
+try{
+await new Promise(function(r){setTimeout(r,300)});
+var kids=Array.prototype.slice.call(out.children).filter(function(el){return getComputedStyle(el).display!=="none"}),items=[],W0=0;
+for(var i=0;i<kids.length;i++){pdfStatus("جارٍ التجهيز "+(i+1)+" من "+kids.length);var c=await htmlToImage.toCanvas(kids[i],{pixelRatio:2,backgroundColor:"#ffffff",skipFonts:true});if(!W0)W0=c.width;items.push({el:kids[i],c:c,h:c.height*W0/c.width})}
+var k=W0/190,pw=Math.round(210*k),ph=Math.round(297*k),usable=277*k,pages=[],cx,y=0;
+var newPage=function(){var pc=document.createElement("canvas");pc.width=pw;pc.height=ph;var x=pc.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,pw,ph);pages.push(pc);y=0;return x};
+var isHead=function(it){var cl=it.el.className||"";return (it.el.tagName==="H3"&&cl.indexOf("sph")>-1)||it.el.tagName==="H4"||cl.indexOf("rdh")>-1};
+var need=function(i){var n=items[i].h;if(!isHead(items[i]))return n;for(var j=i+1;j<items.length;j++){n+=items[j].h;if(!isHead(items[j]))break}return n};
+cx=newPage();
+for(var q=0;q<items.length;q++){var it=items[q],pb=/(^|\s)pb(\s|$)/.test(it.el.className||"");if(y>0&&(pb||y+need(q)>usable))cx=newPage();cx.drawImage(it.c,10*k,10*k+y,W0,it.h);y+=it.h}
+var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
+for(var p=0;p<pages.length;p++){var g=pages[p].getContext("2d");g.fillStyle="#555";g.font=Math.round(3.2*k)+"px Arial";g.textAlign="center";g.direction="rtl";g.fillText("صفحة "+(p+1)+" من "+pages.length+(S.me.n?" – "+S.me.n:""),pw/2,292*k);if(p)doc.addPage();doc.addImage(pages[p].toDataURL("image/jpeg",0.82),"JPEG",0,0,210,297,undefined,"FAST")}
+PDFB=doc.output("blob");PDFN=(K?"تقرير-المقاول-":"تقرير-المالك-")+(a.n||"").replace(/[\\\/:*?"<>|]/g,"").trim()+".pdf";
+$("pdfact").style.display="block";pdfStatus("الملف جاهز: "+pages.length+" صفحة، "+(Math.round(PDFB.size/1048576*10)/10)+" ميغابايت. اضغط إرسال.")
+}catch(e){pdfStatus("تعذر تجهيز الملف. أعد المحاولة، وإن تكرر فقلّل عدد الصور.")}
+finally{out.classList.remove("pdfmode");if(old===null)out.removeAttribute("style");else out.setAttribute("style",old);btn.disabled=false}}
 function backupImport(f){if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!o.S||!o.S.appts)throw 0;S=o.S;save();Object.keys(o.ph||{}).forEach(function(k){IMG[k]=o.ph[k];idbPut(k,o.ph[k])});draw();toast("تمت الاستعادة",true)}catch(e){toast("الملف غير صالح")}};r.readAsText(f)}
-function draw(){drawAppts();drawInsp();drawRep()}
+function draw(){drawAppts();drawTrash();drawInsp();drawRep();bkInfo()}
 $("cats").innerHTML=CATS.map(function(c){return '<option value="'+c[0]+'">'}).join("");
-load();draw();photosInit();
+load();draw();photosInit();try{navigator.storage.persisted().then(function(p){PERS=p;bkInfo()})}catch(e){}
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>

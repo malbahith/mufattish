@@ -1,6 +1,6 @@
 // غيّر رقم الإصدار عند تحديث التطبيق ليتحدث على الأجهزة
-var CACHE = "mufattish-v1";
-var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+var CACHE = "mufattish-v2";
+var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./html-to-image.js", "./jspdf.umd.min.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
   self.skipWaiting();
